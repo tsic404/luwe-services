@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'multica/**'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Ensure dbus-daemon
+        run: |
+          if ! command -v dbus-daemon >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y dbus
+          fi
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo build --locked
+      - run: cargo build --examples --locked
+      - run: cargo test --locked
+      - run: cargo test --examples --locked
+      - run: cargo run --example dual_consumer --locked

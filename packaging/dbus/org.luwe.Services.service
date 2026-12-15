@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.luwe.Services
+Exec=/usr/bin/luwe-services
+SystemdService=luwe-services.service
