@@ -1,0 +1,39 @@
+# Arch Linux package for luwe-services (ADR-005 option D, testing-AUR style).
+# This VCS package builds the latest `main` commit and does not pin a hash;
+# record the installed commit as evidence. ADR-005 version locks (ALA snapshot
+# date and exact pkgver-pkgrel) apply to the distribution baseline core system
+# dependencies, not to LUWE's own packages.
+pkgname=luwe-services
+pkgver=0.1.0
+pkgver() {
+  cd "$srcdir/${pkgname}"
+  awk '/^version[[:space:]]*=/ { gsub(/["]/, "", $3); print $3; exit }' Cargo.toml
+}
+pkgrel=1
+pkgdesc="Per-login Linux backend facts and actions for the LUWE shell and Settings"
+arch=('x86_64' 'aarch64')
+url="https://github.com/tsic404/luwe-services"
+license=('custom:pending')  # no license has been declared by the rights holder
+depends=('glibc')
+makedepends=('git' 'cargo' 'rust')
+source=("git+https://github.com/tsic404/luwe-services.git#branch=main")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/${pkgname}"
+  cargo build --release --locked
+}
+
+package() {
+  cd "$srcdir/${pkgname}"
+  install -Dm755 target/release/luwe-services \
+    "$pkgdir/usr/bin/luwe-services"
+  install -Dm755 target/release/consumer_probe \
+    "$pkgdir/usr/libexec/luwe-services/consumer-probe"
+  install -Dm644 packaging/systemd/luwe-services.service \
+    "$pkgdir/usr/lib/systemd/user/luwe-services.service"
+  install -Dm644 packaging/dbus/org.luwe.Services.service \
+    "$pkgdir/usr/share/dbus-1/services/org.luwe.Services.service"
+  install -Dm644 packaging/dbus/org.luwe.Services1.service \
+    "$pkgdir/usr/share/dbus-1/services/org.luwe.Services1.service"
+}
